@@ -379,9 +379,11 @@ export async function FormatFromConnectionsAlteredArrayExternalJustId(connection
 
 export function AddCount(ofTheConceptId: number, CountDictionary: any, newData:any){
                       // algorith for count addition
-              if(ofTheConceptId in CountDictionary){
-                let countInfo: CountInfo = CountDictionary[ofTheConceptId];
-
+              if(!CountDictionary || !(ofTheConceptId in CountDictionary)) return;
+              let entry = CountDictionary[ofTheConceptId];
+              // entries are arrays (one CountInfo per connection type); accept a single object for older callers
+              let countInfos: CountInfo[] = Array.isArray(entry) ? entry : (entry ? [entry] : []);
+              for (const countInfo of countInfos) {
                 if(countInfo){
                   let connType = countInfo.connectionType + "_count";
                   newData[connType] = countInfo.count;

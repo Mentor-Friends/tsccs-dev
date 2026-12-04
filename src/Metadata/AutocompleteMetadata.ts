@@ -636,6 +636,13 @@ export const tsccsAutocompleteMetadata: TsccsAutocompleteMetadata = {
       "parameters": [],
       "documentation": "Executes widget dependencies initialization code.\n\nThis lifecycle method runs during the mount phase to load and initialize\nany dependencies required by the widget. Dependencies code is executed\nwith access to the tsccs module.\n\n**Execution:**\n- Runs before before_render()\n- Code in widgetDependenciesData is executed\n- Bound to widget context (this)\n- Has access to tsccs package\n\n@throws Will log and re-throw errors if dependency code fails"
     },
+    "runLifecycle": {
+      "parameters": [
+        "hook",
+        "source"
+      ],
+      "documentation": "Runs one lifecycle hook's source with `this` bound to the widget. The hook is async and its\npromise is not awaited by callers, so a rejection is logged here with the widget it came from\nand then rethrown, which keeps the usual \"Uncaught (in promise)\" report."
+    },
     "setProperty": {
       "parameters": [
         "widgetTypeName"
@@ -1326,6 +1333,18 @@ export const tsccsAutocompleteMetadata: TsccsAutocompleteMetadata = {
     },
     "commitTransactionWithoutAuth": {
       "parameters": []
+    },
+    "deleteConnection": {
+      "parameters": [
+        "id"
+      ],
+      "documentation": "Queues a connection ID for deletion during the next commit."
+    },
+    "deleteConnections": {
+      "parameters": [
+        "ids"
+      ],
+      "documentation": "Queues connection IDs for deletion during the next commit.\nDuplicate IDs are removed so each connection is deleted once."
     },
     "flushPendingConnectionDeletions": {
       "parameters": []
@@ -2952,9 +2971,10 @@ export const tsccsAutocompleteMetadata: TsccsAutocompleteMetadata = {
         "widgetId",
         "attachNode",
         "props",
-        "showDocumentation"
+        "showDocumentation",
+        "options"
       ],
-      "documentation": "Renders the latest published version of a widget.\n\nFetches and renders the most recent version of a widget by origin ID.\nAutomatically handles \"use latest\" flag for child widgets.\n\nParam: widgetId - The widget origin ID to render\nParam: attachNode - DOM element to attach the widget to\nParam: props - Optional properties to pass to the widget\nParam: showDocumentation - Whether to show documentation button"
+      "documentation": "Renders the latest published version of a widget.\n\nFetches and renders the most recent version of a widget by origin ID.\nAutomatically handles \"use latest\" flag for child widgets.\n\nParam: widgetId - The widget origin ID to render\nParam: attachNode - DOM element to attach the widget to\nParam: props - Optional properties to pass to the widget\nParam: showDocumentation - Whether to show documentation button\nParam: options - Optional render behaviour, see {@link WidgetRenderOptions}"
     },
     "renderPage": {
       "parameters": [
@@ -2973,6 +2993,16 @@ export const tsccsAutocompleteMetadata: TsccsAutocompleteMetadata = {
         "showDocumentation"
       ],
       "documentation": "Renders a specific widget by ID.\n\nFetches widget data and renders the exact version specified (not latest).\n\nParam: widgetId - The specific widget ID to render\nParam: attachNode - DOM element to attach the widget to\nParam: props - Optional properties to pass to the widget\nParam: showDocumentation - Whether to show documentation button\nReturns: Promise resolving to the rendered widget instance"
+    },
+    "renderWidgetVersion": {
+      "parameters": [
+        "widgetId",
+        "attachNode",
+        "props",
+        "showDocumentation",
+        "options"
+      ],
+      "documentation": "Renders an exact widget version the way a published page renders its widget.\n\nUnlike {@link renderWidget}, child widgets marked \"use latest\" are swapped for their latest\nversion, as {@link renderLatestWidget} does, so an unpublished version renders exactly as it\nwill once published. The version is fetched from the API, not the cache server, so a version\nsaved moments ago renders as saved.\n\nErrors are thrown instead of only logged, so a caller (such as a test harness) can tell a\nfailed render from a successful one.\n\nParam: widgetId - The widget version ID to render\nParam: attachNode - DOM element to attach the widget to\nParam: props - Optional properties to pass to the widget\nParam: showDocumentation - Whether to show documentation button (default: false)\nParam: options - Optional render behaviour, see {@link WidgetRenderOptions}\nReturns: Promise resolving to the rendered widget instance\n@throws When the widget does not exist or does not render"
     },
     "searchLinkMultipleListener": {
       "parameters": [
