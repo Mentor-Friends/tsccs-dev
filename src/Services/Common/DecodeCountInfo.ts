@@ -19,7 +19,13 @@ export async function GetConnectionTypeForCount(countInfos: CountInfo[]){
     for(let i =0; i<countInfos.length; i++){
         let concept: Concept = await GetConcept(countInfos[i].connectionTypeId);
         countInfos[i].connectionType = concept.characterValue;
-        CountDictionary[countInfos[i].conceptId] = countInfos[i];
+        // A concept can carry counts for several connection types (e.g. when it is reached
+        // again through a nested/reverse level), so keep all of them instead of overwriting.
+        const key = countInfos[i].conceptId;
+        if (!Array.isArray(CountDictionary[key])) {
+            CountDictionary[key] = [];
+        }
+        CountDictionary[key].push(countInfos[i]);
     }
     Logger.logUpdate(logData);
     return CountDictionary;
